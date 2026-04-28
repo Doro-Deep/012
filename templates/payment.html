@@ -65,8 +65,7 @@
         
         <form method="POST" action="{{ url_for('pay_parking') }}" class="payment-form">
             <input type="hidden" name="vehicle_id" value="{{ vehicle.id }}">
-            <input type="hidden" name="exit_time" value="{{ exit_time.strftime('%Y-%m-%d %H:%M:%S') }}">
-            <input type="hidden" name="fee" value="{{ fee }}">
+            <input type="hidden" name="exit_token" value="{{ exit_token }}">
             
             <div class="form-group">
                 <label class="form-label">支付方式</label>
