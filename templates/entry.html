@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}车辆入场 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>车辆入场登记</h2>
+            <p>请输入车牌号完成入场登记</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('vehicle_entry') }}" class="entry-form">
+            <div class="form-group">
+                <label for="plate_number" class="form-label">车牌号</label>
+                <input type="text" 
+                       id="plate_number" 
+                       name="plate_number" 
+                       class="form-input" 
+                       placeholder="请输入车牌号，如：京A12345"
+                       required
+                       autofocus>
+                <div class="input-hint">支持汉字、字母和数字组合</div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    📥 确认入场
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    返回首页
+                </a>
+            </div>
+        </form>
+        
+        <div class="info-box">
+            <h4>📋 入场须知</h4>
+            <ul>
+                <li>请准确输入车牌号，便于后续出场计费</li>
+                <li>系统将自动分配空闲车位</li>
+                <li>前30分钟免费，超时按小时计费</li>
+                <li>请妥善保管好入场凭证</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('plate_number');
+    
+    input.addEventListener('input', function(e) {
+        let value = e.target.value.toUpperCase();
+        value = value.replace(/[^A-Z0-9\u4e00-\u9fa5]/g, '');
+        e.target.value = value;
+    });
+    
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.querySelector('form').submit();
+        }
+    });
+});
+</script>
+{% endblock %}
