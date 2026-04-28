@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <section class="stats-section">
+        <h2>停车场实时状态</h2>
+        <div class="stats-grid">
+            <div class="stat-card stat-available">
+                <div class="stat-icon">🅿️</div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ available }}</div>
+                    <div class="stat-label">剩余车位</div>
+                </div>
+            </div>
+            <div class="stat-card stat-occupied">
+                <div class="stat-icon">🚗</div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ occupied }}</div>
+                    <div class="stat-label">已用车位</div>
+                </div>
+            </div>
+            <div class="stat-card stat-total">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <div class="stat-value">{{ total }}</div>
+                    <div class="stat-label">总车位</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ (occupied / total * 100) if total > 0 else 0 }}%;">
+                <span>{{ "%.1f"|format(occupied / total * 100) if total > 0 else 0 }}%</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-actions">
+        <h2>快捷操作</h2>
+        <div class="actions-grid">
+            <a href="{{ url_for('vehicle_entry') }}" class="action-card action-entry">
+                <div class="action-icon">📥</div>
+                <div class="action-text">
+                    <h3>车辆入场</h3>
+                    <p>登记车辆进入停车场</p>
+                </div>
+            </a>
+            <a href="{{ url_for('vehicle_exit') }}" class="action-card action-exit">
+                <div class="action-icon">📤</div>
+                <div class="action-text">
+                    <h3>车辆出场</h3>
+                    <p>计算费用并放行</p>
+                </div>
+            </a>
+            <a href="{{ url_for('payment_records') }}" class="action-card action-records">
+                <div class="action-icon">📋</div>
+                <div class="action-text">
+                    <h3>缴费记录</h3>
+                    <p>查看历史缴费记录</p>
+                </div>
+            </a>
+            <a href="{{ url_for('parking_spots') }}" class="action-card action-spots">
+                <div class="action-icon">🚦</div>
+                <div class="action-text">
+                    <h3>车位管理</h3>
+                    <p>查看所有车位状态</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    {% if parked_vehicles %}
+    <section class="parked-section">
+        <h2>场内车辆 ({{ parked_vehicles|length }})</h2>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>车牌号</th>
+                        <th>车位号</th>
+                        <th>入场时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in parked_vehicles %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="plate-number">{{ vehicle.plate_number }}</td>
+                        <td class="spot-number">{{ vehicle.spot_number or '临时车位' }}</td>
+                        <td>{{ vehicle.entry_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            <form action="{{ url_for('vehicle_exit') }}" method="POST" style="display: inline;">
+                                <input type="hidden" name="plate_number" value="{{ vehicle.plate_number }}">
+                                <button type="submit" class="btn-small btn-exit">出场</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% else %}
+    <section class="empty-state">
+        <div class="empty-icon">🚗</div>
+        <h3>停车场暂无车辆</h3>
+        <p>所有车位均为空置状态</p>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
