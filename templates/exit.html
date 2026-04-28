@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}车辆出场 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>车辆出场登记</h2>
+            <p>请输入车牌号查询并计算停车费用</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('vehicle_exit') }}" class="exit-form">
+            <div class="form-group">
+                <label for="plate_number" class="form-label">车牌号</label>
+                <input type="text" 
+                       id="plate_number" 
+                       name="plate_number" 
+                       class="form-input" 
+                       placeholder="请输入车牌号，如：京A12345"
+                       required
+                       autofocus>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    🔍 查询车辆
+                </button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                    返回首页
+                </a>
+            </div>
+        </form>
+        
+        <div class="info-box">
+            <h4>💰 收费标准</h4>
+            <ul>
+                <li>前30分钟：免费</li>
+                <li>超时后：5元/小时</li>
+                <li>不足1小时按1小时计算</li>
+                <li>支持现金、微信、支付宝支付</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('plate_number');
+    
+    input.addEventListener('input', function(e) {
+        let value = e.target.value.toUpperCase();
+        value = value.replace(/[^A-Z0-9\u4e00-\u9fa5]/g, '');
+        e.target.value = value;
+    });
+    
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.querySelector('form').submit();
+        }
+    });
+});
+</script>
+{% endblock %}

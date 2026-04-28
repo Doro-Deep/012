@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}停车缴费 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="form-card payment-card">
+        <div class="form-header">
+            <h2>停车缴费确认</h2>
+            <p>请确认停车信息后完成缴费</p>
+        </div>
+        
+        <div class="payment-summary">
+            <div class="vehicle-info">
+                <h3>车辆信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">车牌号</span>
+                        <span class="info-value plate-number">{{ vehicle.plate_number }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">车位号</span>
+                        <span class="info-value">{{ vehicle.spot_number or '临时车位' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">入场时间</span>
+                        <span class="info-value">{{ vehicle.entry_time.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">出场时间</span>
+                        <span class="info-value">{{ exit_time.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fee-calculation">
+                <h3>费用计算</h3>
+                <div class="fee-detail">
+                    <div class="fee-row">
+                        <span>停车时长</span>
+                        <span class="highlight">{{ duration }} 分钟</span>
+                    </div>
+                    <div class="fee-row">
+                        <span>免费时长</span>
+                        <span>{{ free_minutes }} 分钟</span>
+                    </div>
+                    <div class="fee-row">
+                        <span>计费标准</span>
+                        <span>¥{{ hourly_rate }}/小时</span>
+                    </div>
+                    <hr>
+                    <div class="fee-row total-row">
+                        <span>应付金额</span>
+                        <span class="total-amount">¥{{ "%.2f"|format(fee) }}</span>
+                    </div>
+                </div>
+                
+                {% if fee == 0 %}
+                <div class="free-notice">
+                    🎉 恭喜！您的停车时长在免费范围内，无需缴费！
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <form method="POST" action="{{ url_for('pay_parking') }}" class="payment-form">
+            <input type="hidden" name="vehicle_id" value="{{ vehicle.id }}">
+            <input type="hidden" name="exit_time" value="{{ exit_time.strftime('%Y-%m-%d %H:%M:%S') }}">
+            <input type="hidden" name="fee" value="{{ fee }}">
+            
+            <div class="form-group">
+                <label class="form-label">支付方式</label>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="现金" checked>
+                        <span class="payment-icon">💵</span>
+                        <span>现金</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="微信">
+                        <span class="payment-icon">💚</span>
+                        <span>微信支付</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment_method" value="支付宝">
+                        <span class="payment-icon">💙</span>
+                        <span>支付宝</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    {% if fee == 0 %}
+                    ✅ 确认放行（免费）
+                    {% else %}
+                    💰 确认缴费并放行
+                    {% endif %}
+                </button>
+                <a href="{{ url_for('vehicle_exit') }}" class="btn btn-secondary">
+                    返回查询
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

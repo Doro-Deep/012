@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}车位管理 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h2>车位管理</h2>
+        <p class="page-subtitle">
+            总车位：{{ total_count }} | 
+            可用：<span class="text-available">{{ available_count }}</span> | 
+            已用：<span class="text-occupied">{{ total_count - available_count }}</span>
+        </p>
+    </div>
+    
+    <div class="spot-stats">
+        <div class="spot-legend">
+            <div class="legend-item">
+                <span class="legend-dot available"></span>
+                <span>可用车位</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot occupied"></span>
+                <span>已用车位</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot vip"></span>
+                <span>VIP车位</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot accessible"></span>
+                <span>无障碍车位</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="spots-grid">
+        {% for spot in spots %}
+        <div class="spot-card {% if not spot.is_available %}spot-occupied{% endif %} 
+                              {% if spot.spot_type == 'VIP车位' %}spot-vip{% endif %}
+                              {% if spot.spot_type == '无障碍车位' %}spot-accessible{% endif %}">
+            <div class="spot-header">
+                <span class="spot-number">{{ spot.spot_number }}</span>
+                <span class="spot-badge">
+                    {% if spot.spot_type == 'VIP车位' %}
+                    👑 VIP
+                    {% elif spot.spot_type == '无障碍车位' %}
+                    ♿ 无障碍
+                    {% else %}
+                    普通
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div class="spot-status">
+                {% if spot.is_available %}
+                <span class="status-available">✅ 空闲</span>
+                {% else %}
+                <span class="status-occupied">🚗 已占用</span>
+                {% endif %}
+            </div>
+            
+            {% if not spot.is_available and spot.plate_number %}
+            <div class="spot-vehicle">
+                <div class="vehicle-plate">{{ spot.plate_number }}</div>
+                <div class="vehicle-time">
+                    入场：{{ spot.entry_time.strftime('%H:%M') }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if spots %}
+    <div class="spots-summary">
+        <p>
+            按类型统计：
+            {% set type_counts = {} %}
+            {% for spot in spots %}
+                {% if spot.spot_type not in type_counts %}
+                    {% set _ = type_counts.update({spot.spot_type: {'total': 0, 'available': 0}}) %}
+                {% endif %}
+                {% set _ = type_counts[spot.spot_type].update({'total': type_counts[spot.spot_type].total + 1}) %}
+                {% if spot.is_available %}
+                    {% set _ = type_counts[spot.spot_type].update({'available': type_counts[spot.spot_type].available + 1}) %}
+                {% endif %}
+            {% endfor %}
+            
+            {% for spot_type, counts in type_counts.items() %}
+            <span class="type-stat">
+                {{ spot_type }}: {{ counts.available }}/{{ counts.total }}
+            </span>
+            {% endfor %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

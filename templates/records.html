@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}缴费记录 - 小区停车场收费管理系统{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h2>缴费记录查询</h2>
+        <p class="page-subtitle">共 {{ total_records }} 条记录</p>
+    </div>
+    
+    {% if records %}
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>序号</th>
+                    <th>车牌号</th>
+                    <th>入场时间</th>
+                    <th>出场时间</th>
+                    <th>停车时长</th>
+                    <th>费用</th>
+                    <th>支付方式</th>
+                    <th>缴费时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ (page - 1) * 20 + loop.index }}</td>
+                    <td class="plate-number">{{ record.plate_number }}</td>
+                    <td>{{ record.entry_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ record.exit_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ record.parking_duration_minutes }} 分钟</td>
+                    <td class="fee-amount">¥{{ "%.2f"|format(record.total_amount) }}</td>
+                    <td>
+                        <span class="payment-badge payment-{{ record.payment_method }}">
+                            {{ record.payment_method }}
+                        </span>
+                    </td>
+                    <td>{{ record.payment_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span class="page-info">
+            第 {{ page }} / {{ total_pages }} 页
+        </span>
+        
+        <div class="page-links">
+            {% if page > 1 %}
+            <a href="{{ url_for('payment_records', page=1) }}" class="page-link">
+                首页
+            </a>
+            <a href="{{ url_for('payment_records', page=page-1) }}" class="page-link">
+                上一页
+            </a>
+            {% endif %}
+            
+            {% set start_page = [page - 2, 1]|max %}
+            {% set end_page = [page + 2, total_pages]|min %}
+            
+            {% for p in range(start_page, end_page + 1) %}
+            <a href="{{ url_for('payment_records', page=p) }}" 
+               class="page-link {% if p == page %}active{% endif %}">
+                {{ p }}
+            </a>
+            {% endfor %}
+            
+            {% if page < total_pages %}
+            <a href="{{ url_for('payment_records', page=page+1) }}" class="page-link">
+                下一页
+            </a>
+            <a href="{{ url_for('payment_records', page=total_pages) }}" class="page-link">
+                末页
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>暂无缴费记录</h3>
+        <p>系统中还没有任何缴费记录</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+            返回首页
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

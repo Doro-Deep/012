@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}小区停车场收费管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>小区停车场收费管理系统</h1>
+                <p class="subtitle">简单易用 · 高效管理</p>
+            </div>
+        </header>
+        
+        <nav class="nav">
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    首页
+                </a>
+                <a href="{{ url_for('vehicle_entry') }}" class="nav-link {% if request.endpoint == 'vehicle_entry' %}active{% endif %}">
+                    车辆入场
+                </a>
+                <a href="{{ url_for('vehicle_exit') }}" class="nav-link {% if request.endpoint == 'vehicle_exit' %}active{% endif %}">
+                    车辆出场
+                </a>
+                <a href="{{ url_for('payment_records') }}" class="nav-link {% if request.endpoint == 'payment_records' %}active{% endif %}">
+                    缴费记录
+                </a>
+                <a href="{{ url_for('parking_spots') }}" class="nav-link {% if request.endpoint == 'parking_spots' %}active{% endif %}">
+                    车位管理
+                </a>
+            </div>
+        </nav>
+        
+        <main class="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for category, message in messages %}
+                            <div class="message message-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+        
+        <footer class="footer">
+            <p>&copy; 2024 小区停车场收费管理系统 | 简易入门 · 操作便捷</p>
+        </footer>
+    </div>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
